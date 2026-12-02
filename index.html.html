@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Arithmetic Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #eef2f7 0%, #d9e2ec 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .calculator-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+      text-align: center;
+    }
+    h2 {
+      color: #1e293b;
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: #64748b;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    button {
+      padding: 12px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background-color: #2563eb;
+      color: #ffffff;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button.secondary {
+      background-color: #475569;
+    }
+    button.secondary:hover {
+      background-color: #334155;
+    }
+    button.clear-btn {
+      width: 100%;
+      background-color: #dc2626;
+      margin-top: 2px;
+    }
+    button.clear-btn:hover {
+      background-color: #b91c1c;
+    }
+    .result-box {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #result {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    #result.error {
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator-card">
+    <h2>Simple Arithmetic Calculator</h2>
+    <p class="subtitle">SDLC Mini Project &bull; Web Application (v2.0)</p>
+
+    <div class="input-group">
+      <input type="number" id="num1" placeholder="Enter first number" step="any">
+      <input type="number" id="num2" placeholder="Enter second number (optional for √)" step="any">
+    </div>
+
+    <div class="btn-grid">
+      <button onclick="calculate('+')">Addition (+)</button>
+      <button onclick="calculate('-')">Subtraction (&minus;)</button>
+      <button onclick="calculate('*')">Multiplication (&times;)</button>
+      <button onclick="calculate('/')">Division (&divide;)</button>
+      <button class="secondary" onclick="calculate('%')">Modulus (%)</button>
+      <button class="secondary" onclick="calculate('pct')">Percentage (% of)</button>
+      <button class="secondary" onclick="calculate('^')">Power (x&#x02B8;)</button>
+      <button class="secondary" onclick="calculate('sqrt')">Square Root (&radic;x)</button>
+    </div>
+
+    <button class="clear-btn" onclick="clearFields()">Clear</button>
+
+    <div class="result-box">
+      <div id="result">Result will appear here</div>
+    </div>
+  </div>
+
+  <script>
+    function showOutput(message, isError = false) {
+      const output = document.getElementById("result");
+      output.textContent = message;
+      if (isError) {
+        output.classList.add("error");
+      } else {
+        output.classList.remove("error");
+      }
+    }
+
+    function calculate(operator) {
+      const first = document.getElementById("num1").value;
+      const second = document.getElementById("num2").value;
+
+      if (operator === "sqrt") {
+        if (first.trim() === "") {
+          showOutput("Please enter the first number for square root.", true);
+          return;
+        }
+        const a = Number(first);
+        if (a < 0) {
+          showOutput("Cannot calculate square root of a negative number.", true);
+          return;
+        }
+        showOutput("Result: " + Math.sqrt(a));
+        return;
+      }
+
+      if (first.trim() === "" || second.trim() === "") {
+        showOutput("Please enter both numbers.", true);
+        return;
+      }
+
+      const a = Number(first);
+      const b = Number(second);
+      let result;
+
+      switch (operator) {
+        case "+":
+          result = a + b;
+          break;
+        case "-":
+          result = a - b;
+          break;
+        case "*":
+          result = a * b;
+          break;
+        case "/":
+          if (b === 0) {
+            showOutput("Cannot divide by zero.", true);
+            return;
+          }
+          result = a / b;
+          break;
+        case "%":
+          if (b === 0) {
+            showOutput("Cannot perform modulus by zero.", true);
+            return;
+          }
+          result = a % b;
+          break;
+        case "pct":
+          result = (a / 100) * b;
+          break;
+        case "^":
+          result = Math.pow(a, b);
+          break;
+      }
+
+      showOutput("Result: " + result);
+    }
+
+    function clearFields() {
+      document.getElementById("num1").value = "";
+      document.getElementById("num2").value = "";
+      showOutput("Result will appear here", false);
+    }
+  </script>
+
+</body>
+</html>
